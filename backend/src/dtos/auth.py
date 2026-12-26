@@ -1,5 +1,11 @@
 from pydantic import BaseModel, Field, EmailStr, field_validator
 
+class LoginDTO(BaseModel):
+
+    username_or_email: str = Field(..., description="Username or email to login", min_length=2)
+    password: str = Field(..., description="The password to login", min_length=2)
+
+
 class RegisterDTO(BaseModel):
     first_name: str = Field(..., min_length=2, max_length=100, description="The first name of the user")
     last_name: str = Field(max_length=100, description="The last name of the user")

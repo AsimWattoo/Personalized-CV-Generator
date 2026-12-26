@@ -1,12 +1,12 @@
-from fastapi import HTTPException
-from src.dtos import RegisterDTO
+from fastapi import HTTPException, Response
+from src.dtos import RegisterDTO, LoginDTO
 from sqlalchemy.orm import Session
 from src.models import User
-from src.services import PasswordHasher
+from src.services import PasswordHasher, TokenManager
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
-def register_user(body: RegisterDTO, db: Session):
+def register(body: RegisterDTO, db: Session):
 
     email_query = (
         select(User)
@@ -52,4 +52,49 @@ def register_user(body: RegisterDTO, db: Session):
         "email": new_user.email,
         'username': new_user.username,
         "message": "User registered successfully"
+    }
+
+
+def login(response: Response, body: LoginDTO, tokenManager: TokenManager, db: Session):
+
+    user: User | None = None
+
+    # If the usernamme or email field contains an @ symbol
+    if "@" in body.username_or_email:
+        user_for_email_query = (
+            select(User)
+            .where(User.email == body.username_or_email)
+        )
+
+        user = db.scalar(user_for_email_query)
+    else:
+        user_for_username_query = (
+            select(User)
+            .where(User.username == body.username_or_email)
+        )
+
+        user = db.scalar(user_for_username_query)
+
+    if not user or not PasswordHasher.compare(body.password, user.password_hash):
+        raise HTTPException(status_code=404, detail="Invalid credentials")
+
+    tokens = tokenManager.generate_new_tokens(user)
+
+    response.set_cookie(
+        key= "refresh_token",
+        value= tokens.refresh_token,
+        httponly= True,
+        secure= False,
+        samesite= "none"
+    )
+
+    return {
+        user: {
+            "id": user.id,
+            "first_name": user.first_name,
+            "last_name": user.last_name,
+            "email": user.email,
+            "username": user.username
+        },
+        "access_token": tokens.access_token
     }

@@ -1,12 +1,8 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
-import os
-from variables import EnvVars
-from dotenv import load_dotenv
+from config import Config
 
-load_dotenv()
-
-database_url = os.getenv(EnvVars.DatabaseUrl) 
+database_url = Config.DATABASE_URL
 engine = create_engine(
     url=database_url,
     connect_args= { "check_same_thread": False } if database_url.startswith("sqlite") else {}

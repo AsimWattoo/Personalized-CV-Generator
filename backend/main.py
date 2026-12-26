@@ -1,12 +1,14 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from .lifespan import lifespan
 
 from src.routers import auth_router
 
 app = FastAPI(
     title= "Personalized CV Generator",
     description= "Provides an agentic support to generate resume on demand for the required job post",
-    version="0.1.0"
+    version="0.1.0",
+    lifespan=lifespan
 )
 
 app.add_middleware(

@@ -1,3 +1,3 @@
-from .register import RegisterDTO
+from .auth import RegisterDTO, LoginDTO
 
-__all__ = ["RegisterDTO"]
+__all__ = ["RegisterDTO", "LoginDTO"]
