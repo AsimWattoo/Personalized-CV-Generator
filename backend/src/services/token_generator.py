@@ -16,7 +16,7 @@ class TokenGenerator():
         expire = datetime.now(timezone.utc) + (
             expires_delta or timedelta(days=7)
         )
-        to_encode.update({ "exp": expire, "type": type })
+        to_encode.update({ "exp": expire, "type": type, "Subject": "professional.cv.generator" })
 
         return jwt.encode(to_encode, Config.JWT_SECRET, algorithm=ALGORIGHTM)
 

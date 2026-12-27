@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from .lifespan import lifespan
+from lifespan import lifespan
 
 from src.routers import auth_router
 

@@ -1,4 +1,4 @@
-from .variables import EnvVars
+from variables import EnvVars
 from dotenv import load_dotenv
 import os
 

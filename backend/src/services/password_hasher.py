@@ -1,4 +1,4 @@
-from bcrypt import hashpw, gensalt
+from bcrypt import hashpw, gensalt, checkpw
 
 class PasswordHasher:
 
@@ -7,9 +7,11 @@ class PasswordHasher:
         password_bytes = password.encode("utf-8")
         salt = gensalt(12)
         password_hash = hashpw(password_bytes, salt)
-        return password_hash
+        return password_hash.decode("utf-8")
 
     @staticmethod
     def compare(password: str, hash: str):
-        new_hash = PasswordHasher.hash(password)
-        return new_hash == hash
+        return checkpw(
+            password.encode("utf-8"),
+            hash.encode("utf-8")
+        )

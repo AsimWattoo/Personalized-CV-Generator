@@ -52,10 +52,9 @@ def register(body: RegisterDTO, db: Session):
         "email": new_user.email,
         'username': new_user.username,
         "message": "User registered successfully"
-    }
+    }\
 
-
-def login(response: Response, body: LoginDTO, tokenManager: TokenManager, db: Session):
+async def login(response: Response, body: LoginDTO, tokenManager: TokenManager, db: Session):
 
     user: User | None = None
 
@@ -78,7 +77,7 @@ def login(response: Response, body: LoginDTO, tokenManager: TokenManager, db: Se
     if not user or not PasswordHasher.compare(body.password, user.password_hash):
         raise HTTPException(status_code=404, detail="Invalid credentials")
 
-    tokens = tokenManager.generate_new_tokens(user)
+    tokens = await tokenManager.generate_new_tokens(user)
 
     response.set_cookie(
         key= "refresh_token",
@@ -89,7 +88,7 @@ def login(response: Response, body: LoginDTO, tokenManager: TokenManager, db: Se
     )
 
     return {
-        user: {
+        "user": {
             "id": user.id,
             "first_name": user.first_name,
             "last_name": user.last_name,
@@ -97,4 +96,22 @@ def login(response: Response, body: LoginDTO, tokenManager: TokenManager, db: Se
             "username": user.username
         },
         "access_token": tokens.access_token
+    }
+
+def my_info(user: User):
+    return {
+        "first_name": user.first_name,
+        "last_name": user.last_name,
+        "email": user.email,
+        "username": user.username,
+        "id": user.id
+    }
+
+async def logout(response: Response, user: User, tokenManager: TokenManager):
+    response.delete_cookie("refresh_token")
+    await tokenManager.revoke_refresh_token(user.id)
+    
+    return {
+        "status": "success",
+        "message": "Logged out successfully"
     }
