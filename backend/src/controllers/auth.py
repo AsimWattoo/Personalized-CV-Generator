@@ -2,7 +2,6 @@ from fastapi import HTTPException, Response
 from src.dtos import RegisterDTO, LoginDTO
 from src.models import User
 from src.services import PasswordHasher, TokenManager
-from sqlalchemy.exc import IntegrityError
 from src.dependencies import UserRepoDep
 
 def register(body: RegisterDTO, user_repo: UserRepoDep):

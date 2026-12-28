@@ -81,6 +81,7 @@ class UserRepo():
             raise HTTPException(status_code=404, detail="User not found")
 
         self.database.commit()
+        self.database.refresh(updated_user)
         return updated_user
 
     # Deletes a user
