@@ -22,12 +22,19 @@ class TokenManager():
         self.redis = redis
 
     async def generate_new_tokens(self, user: User) -> TokenResult:
+
+        refresh_token_key = get_refresh_token_key(user.id)
+
+        # Checking if the user already has a refresh_token
+        existing_refresh_token = await self.redis.getex(refresh_token_key)
+
         payload = { "id": user.id, "email": user.email }
         refresh_token_expiry = timedelta(days=Config.REFRESH_TOKEN_EXPIRY_DAYS)
         access_token = TokenGenerator.create_token(payload, type="access", expires_delta=timedelta(minutes=Config.ACCESS_TOKEN_EXPIRY_MINUTES))
-        refresh_token = TokenGenerator.create_token(payload, type="refresh", expires_delta=refresh_token_expiry)
+        refresh_token = existing_refresh_token or TokenGenerator.create_token(payload, type="refresh", expires_delta=refresh_token_expiry)
 
-        await self.redis.setex(get_refresh_token_key(user.id), refresh_token_expiry, refresh_token)
+        if not existing_refresh_token:
+            await self.redis.setex(refresh_token_key, refresh_token_expiry, refresh_token)
 
         return TokenResult(access_token, refresh_token)
 
