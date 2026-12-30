@@ -31,5 +31,5 @@ class ProfileSectionCreateUpdateDTO(BaseModel):
         if model_cls is None:
             return self
         
-        self.data = model_cls.model_validate(self.data).model_dump()
+        self.data = model_cls.model_validate(self.data).model_dump(mode="json")
         return self

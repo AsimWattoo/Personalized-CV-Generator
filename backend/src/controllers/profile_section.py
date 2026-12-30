@@ -22,6 +22,9 @@ def shift_sections_backward(order: int, sections: list[ProfileSection], repo: Pr
             section.order -= 1
             repo.update({ "id": section.id }, { "order": section.order })
 
+def max_order_assignable(sections: list[ProfileSection]) -> int:
+   return len(sections) + 1
+
 #--------------------- Routes ------------------------#
 
 def get_user_profile_sections(user_id: int, repo: ProfileSectionRepoDep):
@@ -33,6 +36,9 @@ def create_or_update_section(user_id: int, type: ProfileSectionType, dto: Profil
     is_order_occupied = False
     existing_section_of_type: ProfileSection = None
     section: ProfileSection
+    max_order = max_order_assignable(existing_sections)
+
+    dto.order = dto.order if dto.order <= max_order else max_order
 
     for section in existing_sections:
         if section.order == dto.order and section.type != type:
