@@ -1,7 +1,7 @@
 from src.middlewares import authenticate_token
 from src.models import User
 from src.dependencies import TokenManagerDep, UserRepoDep
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, Response, Request
 from src.dtos import RegisterDTO, LoginDTO
 import src.controllers.auth as auth_controller
 
@@ -23,5 +23,9 @@ def my_info(user: User = Depends(authenticate_token)):
     return auth_controller.my_info(user)
 
 @router.post("/logout")
-async def logout(response: Response, tokenManager: TokenManagerDep, user: User = Depends(authenticate_token)):
-    return await auth_controller.logout(response, user, tokenManager)
+async def logout(response: Response, token_manager: TokenManagerDep, user: User = Depends(authenticate_token)):
+    return await auth_controller.logout(response, user, token_manager)
+
+@router.post("/refresh/token")
+async def refresh_token(request: Request, token_manager: TokenManagerDep, user_repo: UserRepoDep):
+    return await auth_controller.refresh_token(request, token_manager, user_repo)

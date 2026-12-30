@@ -14,9 +14,9 @@ router = APIRouter(
 def get(repo: ProfileSectionRepoDep, user: User = Depends(authenticate_token)):
     return ProfileSectionController.get_user_profile_sections(user.id, repo)
 
-@router.post("/{type}")
-def create_or_update(type: ProfileSectionType, repo: ProfileSectionRepoDep, dto: ProfileSectionCreateUpdateDTO, user: User = Depends(authenticate_token)):
-    return ProfileSectionController.create_or_update_section(user.id, type, dto, repo)
+@router.post("/")
+def create_or_update(repo: ProfileSectionRepoDep, dto: ProfileSectionCreateUpdateDTO, user: User = Depends(authenticate_token)):
+    return ProfileSectionController.create_or_update_section(user.id, dto.type, dto, repo)
 
 @router.delete("/{id}")
 def delete(id: int, repo: ProfileSectionRepoDep, user: User = Depends(authenticate_token)):

@@ -1,3 +1,4 @@
+
 from fastapi import HTTPException
 from src.models import ProfileSection, ProfileSectionType
 from src.dependencies import ProfileSectionRepoDep
@@ -20,7 +21,6 @@ def shift_sections_backward(order: int, sections: list[ProfileSection], repo: Pr
         if section.order > order:
             section.order -= 1
             repo.update({ "id": section.id }, { "order": section.order })
-
 
 #--------------------- Routes ------------------------#
 

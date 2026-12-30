@@ -13,7 +13,6 @@ async def authenticate_token(request: Request, tokenManager: TokenManagerDep, db
     if auth_header == None:
         auth_header = request.headers.get("authorization", None)
 
-    
     if not auth_header:
         raise HTTPException(status_code=401, detail="Unauthorized access")
 
