@@ -1,8 +1,12 @@
 from enum import Enum
 from src.database.database import Base
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import String, Enum as SQLEnum, ForeignKey, CheckConstraint
+from sqlalchemy import Enum as SQLEnum, ForeignKey, CheckConstraint
 from sqlalchemy.dialects.postgresql import JSONB
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .user import User
 
 class ProfileSectionType(Enum):
     BIO = "bio"
