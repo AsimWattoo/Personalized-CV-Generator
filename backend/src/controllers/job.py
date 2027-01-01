@@ -7,9 +7,8 @@ def get_job(id: int, user: User, job_repo: JobRepoDep):
     if not id:
         raise HTTPException(status_code=400, detail="Id is required")
 
-    job = job_repo.get({
+    job = job_repo.get(user.id, {
         "id": id,
-        "user_id": user.id
     }, fields_to_fill=["resume"])
 
     return {
@@ -24,7 +23,7 @@ def get_job(id: int, user: User, job_repo: JobRepoDep):
 def get_all_jobs(user: User, job_repo: JobRepoDep, page: int = 1, page_size: int = 10):
     start = (page - 1) * page_size
     end = start + page_size
-    return job_repo.get_all({ "user_id": user.id }, sort_by="id", offset=start, limit=end)
+    return job_repo.get_all(user.id, {}, sort_by="id", offset=start, limit=end)
 
 def create(user: User, job_repo: JobRepoDep, dto: CreateJobDTO):
     job = Job(
@@ -54,7 +53,7 @@ def update(id: int, user: User, job_repo: JobRepoDep, dto: UpdateJobDTO):
         if dto_raw[key] is not None:
             fields_to_update[key] = dto_raw[key]
 
-    updated_job = job_repo.update({ "id": id, "user_id": user.id }, fields_to_update)
+    updated_job = job_repo.update(user.id, { "id": id }, fields_to_update)
 
     {
         "id": updated_job.id,

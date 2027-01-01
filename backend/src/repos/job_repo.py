@@ -12,7 +12,7 @@ class JobRepo():
     def __init__(self, db: Session):
         self.db = db
 
-    def get(self, query_fields: dict[str, Any], fields_to_fill: list[str] = []) -> Job:
+    def get(self, user_id: int, query_fields: dict[str, Any], fields_to_fill: list[str] = []) -> Job | None:
         fillable_fields = ["resume"]
 
         if fields_to_fill.__len__() > 0:
@@ -33,12 +33,12 @@ class JobRepo():
             for field in fields_to_fill:
                 query = query.options(joinedload(getattr(Job, field)))
         
-        query = query.where(*conditions)
+        query = query.where(Job.user_id == user_id).where(*conditions)
 
         result = self.db.execute(query).scalar_one_or_none()
         return result
 
-    def get_all(self, query_fields: dict[str, Any], sort_by: str = None, sort_ascending: bool = True, limit: int = 0, offset: int = 0) -> list[Job]:
+    def get_all(self, user_id: int, query_fields: dict[str, Any], sort_by: str = None, sort_ascending: bool = True, limit: int = 0, offset: int = 0) -> list[Job]:
         conditions = [
             getattr(Job, field) == value
             for field, value in query_fields.items()
@@ -46,6 +46,7 @@ class JobRepo():
         
         query = (
             select(Job)
+            .where(Job.user_id == user_id)
             .where(*conditions)
         )
 
@@ -68,13 +69,14 @@ class JobRepo():
         try:
             self.db.commit()
         except IntegrityError as exc:
+            self.db.rollback()
             raise HTTPException(status_code=400, detail=exc.detail)
         
         self.db.refresh(job)
 
         return job
 
-    def update(self, query: dict[str, Any], fields_to_update: dict[str, Any]) -> Job:
+    def update(self, user_id: int, query: dict[str, Any], fields_to_update: dict[str, Any]) -> Job:
         conditions = [
             getattr(Job, field) == value
             for field, value in query.items()
@@ -82,6 +84,7 @@ class JobRepo():
 
         exec_query = (
             update(Job)
+            .where(Job.user_id == user_id)
             .where(*conditions)
             .values(**fields_to_update)
             .returning()

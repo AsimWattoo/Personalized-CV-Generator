@@ -13,7 +13,7 @@ class ProfileSectionRepo():
         self.database = db
 
     # Gets a single item based on the query
-    def get(self, query: dict[str, Any]) -> ProfileSection | None:
+    def get(self, user_id: int, query: dict[str, Any]) -> ProfileSection | None:
         
         conditions = [
             getattr(ProfileSection, field) == value
@@ -22,6 +22,7 @@ class ProfileSectionRepo():
 
         query = (
             select(ProfileSection)
+            .where(ProfileSection.user_id == user_id)
             .where(*conditions)
         )
 
@@ -29,13 +30,13 @@ class ProfileSectionRepo():
         return profile_section
 
     # Gets all items based on the query
-    def get_all(self, query: dict[str, Any], order_by: str = None, ascending: bool = True) -> list[ProfileSection]:
+    def get_all(self, user_id: int, query: dict[str, Any], order_by: str = None, ascending: bool = True) -> list[ProfileSection]:
         conditions = [
             getattr(ProfileSection, field) == value
             for field, value in query.items()
         ]
 
-        query = select(ProfileSection).where(*conditions)
+        query = select(ProfileSection).where(ProfileSection.user_id == user_id).where(*conditions)
 
         if order_by is not None:
             column = getattr(ProfileSection, order_by)
@@ -58,6 +59,7 @@ class ProfileSectionRepo():
         try:
             self.database.commit()
         except IntegrityError as exc:
+            self.database.rollback()
             raise HTTPException(status_code=400, detail=exc.detail)
 
         self.database.refresh(profile_section)
@@ -65,7 +67,7 @@ class ProfileSectionRepo():
         return profile_section
 
     # Updates the profile section
-    def update(self, query_fields: dict[str, Any], fields_to_update: dict[str, Any]) -> ProfileSection:
+    def update(self, user_id: int, query_fields: dict[str, Any], fields_to_update: dict[str, Any]) -> ProfileSection:
         conditions = [
             getattr(ProfileSection, field) == value
             for field, value in query_fields.items()
@@ -73,6 +75,7 @@ class ProfileSectionRepo():
 
         query = (
             update(ProfileSection)
+            .where(ProfileSection.user_id == user_id)
             .where(*conditions)
             .values(**fields_to_update)
             .returning(ProfileSection)
@@ -88,8 +91,8 @@ class ProfileSectionRepo():
         return updated_section
 
     # Deletes the profile section
-    def delete(self, id: int) -> bool:
-        query = delete(ProfileSection).where(ProfileSection.id == id)
+    def delete(self, id: int, user_id: int) -> bool:
+        query = delete(ProfileSection).where(ProfileSection.id == id, ProfileSection.user_id == user_id)
         result = self.database.execute(query)
         self.database.commit()
 
